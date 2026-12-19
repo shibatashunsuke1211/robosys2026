@@ -119,6 +119,26 @@ out=$(echo 1e2 1e2 1e2 5e1 0 90 0 | ./kinematics)
 [ "$?" = 0 ] || ng "$LINENO"
 [ "${out}" = "100.00 150.00 100.00 90.00" ] || ng "$LINENO"
 
+# θ1を180度回転させた場合
+out=$(echo 100 100 100 50 180 0 0 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "-250.00 0.00 100.00 180.00" ] || ng "$LINENO"
+
+# 直動関節の変位が負の場合
+out=$(echo -50 100 100 50 0 0 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "250.00 0.00 -50.00 0.00" ] || ng "$LINENO"
+
+# リンクを折り返して手先が原点に戻る場合
+out=$(echo 0 100 50 50 0 180 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "0.00 0.00 0.00 180.00" ] || ng "$LINENO"
+
+# 入力の末尾に改行がない場合
+out=$(printf "100 100 100 50 0 90 0" | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "100.00 150.00 100.00 90.00" ] || ng "$LINENO"
+
 ### 順運動学の異常な入力 ###
 
 # NaNを入力した場合
@@ -175,6 +195,16 @@ out=$(echo 100 10a0 100 50 0 0 0 | ./kinematics)
 out=$(printf "100 100 100 50 0 0 0\n100 100\n100 100 100 50 0 90 0\n" | ./kinematics)
 [ "$?" = 1 ] || ng "$LINENO"
 [ "${out}" = "250.00 0.00 100.00 0.00" ] || ng "$LINENO"
+
+# 空白のみを入力した場合
+out=$(printf "   \t   \n" | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
+# 浮動小数点数の表現範囲を超える場合
+out=$(echo 100 1e309 100 50 0 0 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
 
 ### 標準エラー出力の確認 ###
 
