@@ -241,5 +241,28 @@ err=$(echo 100 100 100 50 0 0 0 | ./kinematics 2>&1 >/dev/null)
 [ "$?" = 0 ] || ng "$LINENO"
 [ "${err}" = "" ] || ng "$LINENO"
 
+### 手先の円軌道の検証 ###
+
+# θ3を0度から360度まで1度ずつ変化させる
+# 中心(100, 0)、半径150mmの円軌道になることを確認
+# 小数点以下2桁への丸めを考慮し、許容誤差を0.01mmとする
+(
+    set -o pipefail
+    seq 0 360 |
+    awk '{print 100,100,100,50,0,$1,0}' |
+    ./kinematics |
+    awk '
+    {
+        r = sqrt(($1-100)^2 + $2^2)
+        error = r - 150
+        if (error < 0) error = -error
+        if (NF != 4 || error >= 0.01) res = 1
+        if ($3 != 100 || $4 != NR-1) res = 1
+    }
+    END {
+        if (NR != 361 || res != 0) exit 1
+    }'
+) || ng "$LINENO"
+
 [ "${res}" = 0 ] && echo OK
 exit $res
