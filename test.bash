@@ -94,6 +94,31 @@ out2=$(echo 100 100 80 50 0 30 45 60 | ./kinematics)
 [ -n "${out1}" ] || ng "$LINENO"
 [ "${out1}" = "${out2}" ] || ng "$LINENO"
 
+# リンク長がすべて0の場合
+out=$(echo 100 0 0 0 0 0 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "0.00 0.00 100.00 0.00" ] || ng "$LINENO"
+
+# 直動関節の変位が0の場合
+out=$(echo 0 100 100 50 0 0 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "250.00 0.00 0.00 0.00" ] || ng "$LINENO"
+
+# タブ区切りで入力した場合
+out=$(printf "100\t100\t100\t50\t0\t90\t0\n" | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "100.00 150.00 100.00 90.00" ] || ng "$LINENO"
+
+# 連続した空白を含む場合
+out=$(echo "  100   100  100   50  0   90  0  " | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "100.00 150.00 100.00 90.00" ] || ng "$LINENO"
+
+# 指数表記で入力した場合
+out=$(echo 1e2 1e2 1e2 5e1 0 90 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "100.00 150.00 100.00 90.00" ] || ng "$LINENO"
+
 ### 順運動学の異常な入力 ###
 
 # NaNを入力した場合
