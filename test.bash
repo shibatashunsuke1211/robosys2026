@@ -156,5 +156,37 @@ out=$(echo 100 100 100 50 0 0 0 0 0 | ./kinematics)
 [ "$?" = 1 ] || ng "$LINENO"
 [ "${out}" = "" ] || ng "$LINENO"
 
+# 負の無限大を入力した場合
+out=$(echo 100 100 100 50 -inf 0 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
+# 入力する数値が6個の場合
+out=$(echo 100 100 100 50 0 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
+# 数値の途中に文字が含まれる場合
+out=$(echo 100 10a0 100 50 0 0 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
+# 正常入力の後に異常入力がある場合
+out=$(printf "100 100 100 50 0 0 0\n100 100\n100 100 100 50 0 90 0\n" | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "250.00 0.00 100.00 0.00" ] || ng "$LINENO"
+
+### 標準エラー出力の確認 ###
+
+# 異常入力時のエラーメッセージを確認
+err=$(echo 100 100 | ./kinematics 2>&1 >/dev/null)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${err}" = "7 or 8 numbers are required." ] || ng "$LINENO"
+
+# 正常入力時にエラーメッセージが出ないことを確認
+err=$(echo 100 100 100 50 0 0 0 | ./kinematics 2>&1 >/dev/null)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${err}" = "" ] || ng "$LINENO"
+
 [ "${res}" = 0 ] && echo OK
 exit $res
