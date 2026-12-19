@@ -14,11 +14,10 @@ jobs:             #走らせたい処理（ジョブ）のリスト
         /usr/bin/python3 --version
     - name: All test
       run: bash -xv ./test.bash
-    - name: Install gnuplot
+    - name: Install gnuplot and ImageMagick
       run: |
         sudo apt-get update
-        sudo apt-get install -y gnuplot-nox
-
+        sudo apt-get install -y gnuplot-nox imagemagick
     - name: Test trajectory plotting with gnuplot
       run: |
         set -o pipefail
@@ -27,3 +26,11 @@ jobs:             #走らせたい処理（ジョブ）のリスト
         gnuplot trajectory.gp
         test -s trajectory.png
         file trajectory.png | grep -q "PNG image data, 900 x 700"
+    - name: Verify trajectory pixels with ImageMagick
+      run: |
+        result=$(convert trajectory.png \
+          -crop 900x420+0+140 +repage \
+          -fill black +opaque '#0072B2' \
+          -fill white -opaque '#0072B2' \
+          -format '%[fx:mean>0.001]' info:)
+        test "$result" = "1"
