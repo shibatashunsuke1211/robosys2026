@@ -14,3 +14,16 @@ jobs:             #走らせたい処理（ジョブ）のリスト
         /usr/bin/python3 --version
     - name: All test
       run: bash -xv ./test.bash
+    - name: Install gnuplot
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y gnuplot-nox
+
+    - name: Test trajectory plotting with gnuplot
+      run: |
+        set -o pipefail
+        seq 0 360 | awk '{print 100,100,100,50,0,$1,0}' | ./kinematics > trajectory.dat
+        rm -f trajectory.png
+        gnuplot trajectory.gp
+        test -s trajectory.png
+        file trajectory.png | grep -q "PNG image data, 900 x 700"
