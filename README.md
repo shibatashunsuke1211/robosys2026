@@ -105,13 +105,13 @@ $ printf "100 100 100 50 0 0 0\n100 100 100 50 90 0 0 0\n" | ./kinematics
 
 ## gnuplotを用いた手先の軌跡の可視化
 
-kinematicsコマンドの出力をgnuplotに渡すことで、
+`kinematics`コマンドの出力をgnuplotに渡すことで、
 マニピュレータの手先の軌跡を可視化できます。
 
 ### gnuplotのインストール
 
 ```bash
-sudo apt install gnuplot-nox
+$ sudo apt install gnuplot-nox
 ```
 
 ### 実行例
@@ -120,12 +120,12 @@ sudo apt install gnuplot-nox
 361点の手先の座標を計算します。
 
 ```bash
-seq 0 360 | awk '{print 100,100,100,50,0,$1,0}' | ./kinematics > trajectory.dat
-gnuplot trajectory.gp
+$ seq 0 360 | awk '{print 100,100,100,50,0,$1,0}' | ./kinematics > trajectory.dat
+$ gnuplot trajectory.gp
 ```
 
-計算結果がtrajectory.datに保存され、
-手先の軌跡がtrajectory.pngとして出力されます。
+計算結果が`trajectory.dat`に保存され、
+手先の軌跡が`trajectory.png`として出力されます。
 
 ### 描画結果
 
@@ -200,7 +200,7 @@ $ echo 100 100 | ./kinematics
 
 - [gnuplot](https://www.gnuplot.info/)
   - マニピュレータの手先の軌跡の描画に使用しています。
-  - 掲載しているグラフはkinematicsコマンドの計算結果から生成したものです。
+  - 掲載しているグラフは`kinematics`コマンドの計算結果から生成したものです。
 - [ImageMagick](https://imagemagick.org/)
   - 生成された画像に含まれる軌跡の描画色の検証に使用しています。
 
