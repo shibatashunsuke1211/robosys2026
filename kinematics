@@ -6,20 +6,22 @@ import sys
 import math
 
 for line in sys.stdin:
+    fields = line.split()
+    if len(fields) not in (7, 8):
+        sys.exit("7 or 8 numbers are required.")
+
     try:
-        values = list(map(float, line.split()))
-
-        if not all(math.isfinite(v) for v in values):
-            raise ValueError
-
-        if len(values) == 7:
-            values.insert(4, 0)
-
-        L1, L2, L3, L4, θ1, θ2, θ3, θ4 = values
-
+        values = list(map(float, fields))
     except ValueError:
-        print("7 or 8 numbers are required.", file=sys.stderr)
-        sys.exit(1)
+        sys.exit("All inputs must be numbers.")
+
+    if not all(math.isfinite(v) for v in values):
+        sys.exit("All inputs must be finite.")
+
+    if len(values) == 7:
+        values.insert(4, 0)
+
+    L1, L2, L3, L4, θ1, θ2, θ3, θ4 = values
 
     θ1 = math.radians(θ1)
     θ2 = math.radians(θ2)
@@ -35,7 +37,4 @@ for line in sys.stdin:
         print("Calculation result is out of range.", file=sys.stderr)
         sys.exit(1)
 
-    print(f"{x:.2f} {y:.2f} {z:.2f} {α:.2f}")
-
-
-
+    print(f"{x:z.2f} {y:z.2f} {z:z.2f} {α:z.2f}")
