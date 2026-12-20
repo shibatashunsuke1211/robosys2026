@@ -229,7 +229,27 @@ out=$(echo 100 1e309 100 50 0 0 0 | ./kinematics)
 [ "$?" = 1 ] || ng "$LINENO"
 [ "${out}" = "" ] || ng "$LINENO"
 
+# x座標の計算結果が表現範囲を超える場合
+out=$(echo 0 1e308 1e308 0 0 0 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
+# y座標の計算結果が表現範囲を超える場合
+out=$(echo 0 1e308 1e308 0 90 0 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
+# 姿勢角の計算結果が表現範囲を超える場合
+out=$(echo 0 1 1 1 1e308 1e308 0 | ./kinematics)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${out}" = "" ] || ng "$LINENO"
+
 ### 標準エラー出力の確認 ###
+
+# 計算結果が表現範囲を超えた場合のエラーメッセージ
+err=$(echo 0 1e308 1e308 0 0 0 0 | ./kinematics 2>&1 >/dev/null)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${err}" = "Calculation result is out of range." ] || ng "$LINENO"
 
 # 異常入力時のエラーメッセージを確認
 err=$(echo 100 100 | ./kinematics 2>&1 >/dev/null)
