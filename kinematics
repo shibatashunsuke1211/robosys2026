@@ -31,6 +31,10 @@ for line in sys.stdin:
     z = L1
     α = math.degrees(θ1+θ2+θ3+θ4)
 
+    if not all(math.isfinite(v) for v in (x, y, z, α)):
+        print("Calculation result is out of range.", file=sys.stderr)
+        sys.exit(1)
+
     print(f"{x:.2f} {y:.2f} {z:.2f} {α:.2f}")
 
 
