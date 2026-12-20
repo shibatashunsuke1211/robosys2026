@@ -162,6 +162,16 @@ out2=$(echo 100 100 80 50 60 30 0 0 | ./kinematics)
 [ -n "${out1}" ] || ng "$LINENO"
 [ "${out1}" = "${out2}" ] || ng "$LINENO"
 
+# θ1を270度回転させた場合に負のゼロが表示されないことを確認
+out=$(echo 100 100 100 50 270 0 0 0 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "0.00 -250.00 100.00 270.00" ] || ng "$LINENO"
+
+# 丸めによってゼロになる値と負の値を区別できることを確認
+out=$(echo -0.006 0 0 0 0 0 -0.004 | ./kinematics)
+[ "$?" = 0 ] || ng "$LINENO"
+[ "${out}" = "0.00 0.00 -0.01 0.00" ] || ng "$LINENO"
+
 ### 順運動学の異常な入力 ###
 
 # NaNを入力した場合
@@ -245,6 +255,16 @@ out=$(echo 0 1 1 1 1e308 1e308 0 | ./kinematics)
 [ "${out}" = "" ] || ng "$LINENO"
 
 ### 標準エラー出力の確認 ###
+
+# 数値に変換できない文字が含まれる場合
+err=$(echo 100 100 abc 50 0 0 0 | ./kinematics 2>&1 >/dev/null)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${err}" = "All inputs must be numbers." ] || ng "$LINENO"
+
+# 有限でない数値が含まれる場合
+err=$(echo 100 100 nan 50 0 0 0 | ./kinematics 2>&1 >/dev/null)
+[ "$?" = 1 ] || ng "$LINENO"
+[ "${err}" = "All inputs must be finite." ] || ng "$LINENO"
 
 # 計算結果が表現範囲を超えた場合のエラーメッセージ
 err=$(echo 0 1e308 1e308 0 0 0 0 | ./kinematics 2>&1 >/dev/null)
