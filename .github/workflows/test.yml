@@ -18,6 +18,8 @@ jobs:             #走らせたい処理（ジョブ）のリスト
       run: |
         sudo apt-get update
         sudo apt-get install -y gnuplot-nox imagemagick
+        gnuplot --version
+        convert -version
     - name: Test trajectory plotting with gnuplot
       run: |
         set -o pipefail
