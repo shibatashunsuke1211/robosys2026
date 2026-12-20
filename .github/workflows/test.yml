@@ -36,3 +36,12 @@ jobs:             #走らせたい処理（ジョブ）のリスト
           -fill white -opaque '#0072B2' \
           -format '%[fx:mean>0.001]' info:)
         test "$result" = "1"
+    - name: Test 3D spiral trajectory plotting with gnuplot
+      run: |
+        set -o pipefail
+        seq 0 720 | awk '{print $1/2,100,100,50,0,$1,0}' | ./kinematics > spiral.dat
+        test "$(wc -l < spiral.dat)" -eq 721
+        rm -f spiral.png
+        gnuplot spiral.gp
+        test -s spiral.png
+        file spiral.png | grep -q "PNG image data, 1000 x 800"
