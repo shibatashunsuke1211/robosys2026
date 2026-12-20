@@ -178,6 +178,18 @@ $ echo 100 100 | ./kinematics
 7 or 8 numbers are required.
 ```
 
+### 計算結果が表現範囲を超える場合
+
+入力値がすべて有限の数値であっても、
+計算結果が浮動小数点数の表現範囲を超えた場合は、
+標準エラー出力にエラーメッセージを表示し、
+終了ステータス1で終了します。
+
+```
+$ echo 0 1e308 1e308 0 0 0 0 | ./kinematics
+Calculation result is out of range.
+```
+
 ## 必要なソフトウェア
 - Git
 - Python 3
