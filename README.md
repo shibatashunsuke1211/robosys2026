@@ -162,6 +162,8 @@ $ seq 0 720 | awk '{print $1/2,100,100,50,0,$1,0}' | ./kinematics > spiral.dat
 $ gnuplot spiral.gp
 ```
 
+計算結果が`spiral.dat`に保存され、手先の螺旋軌道が`spiral.png`として出力されます。
+
 ![マニピュレータの手先の螺旋軌道](spiral.png)
 
 手先は半径150 mmの円を2周しながら360 mm上昇します。
